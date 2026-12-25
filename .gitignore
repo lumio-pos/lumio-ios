@@ -1,0 +1,30 @@
+# Xcode
+build/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+*.xcresult
+*.xcarchive
+*.ipa
+*.dSYM
+*.dSYM.zip
+
+# Swift Package Manager
+.build/
+
+# macOS
+.DS_Store
+
+# Credentials
+.env
+.env.*
+*.mobileprovision
+*.p12
+*.cer
+*.key
+*.pem
+
+# Claude Code
+.claude/settings.local.json
+CLAUDE.local.md
+.claude/worktrees/
