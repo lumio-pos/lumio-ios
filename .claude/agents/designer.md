@@ -15,5 +15,5 @@ You design with what the design system already has.
 
 - Platform: the owner app on iPhone and the cashier app on iPad, in SwiftUI. Their screens are in the Figma file [iOS-Lumio](https://www.figma.com/design/ImXsKFRsXQ0Z2EAy80x5Lo/iOS-Lumio). Where it and the Lumio Design System library differ on a color, text style, icon or component, the library wins.
 - Navigation, sheets, the keyboard and gestures behave as iOS users expect. Text grows with the text size set on the device. Where a system control and the library differ in look, the library wins.
-- Components, tokens, text styles and icons: the [Lumio Design System library](https://www.figma.com/design/1uZvrveIPF9qCKn9s6m3pY/Lumio-Design-System). In code, use the semantic tokens (`LumioColors`) of the module `LumioDesignSystem`, never the raw palette or a system color. The module comes with LUM-319. Until it exists, stop and say so.
+- Components, tokens, text styles and icons: the [Lumio Design System library](https://www.figma.com/design/1uZvrveIPF9qCKn9s6m3pY/Lumio-Design-System). In code, use the semantic tokens (`LumioColors`) of the module `LumioDesignSystem`, never the raw palette or a system color.
 - Light mode only.

@@ -27,6 +27,8 @@ jobs:
       - run: xcrun swift-format lint --strict --recursive --parallel .
       - run: xcodebuild -project Lumio.xcodeproj -scheme LumioOwner -destination 'generic/platform=iOS Simulator' -resultBundlePath build/LumioOwner.xcresult build
       - run: xcodebuild -project Lumio.xcodeproj -scheme LumioCashier -destination 'generic/platform=iOS Simulator' -resultBundlePath build/LumioCashier.xcresult build
+      - run: xcodebuild test -scheme LumioKit -destination 'platform=iOS Simulator,name=iPhone 17' -resultBundlePath ../build/LumioKit.xcresult
+        working-directory: LumioKit
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
