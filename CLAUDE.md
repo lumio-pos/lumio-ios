@@ -48,13 +48,12 @@ Run from the repository root with Xcode 27.3 or later.
 xcrun swift-format lint --strict --recursive --parallel .
 xcodebuild -project Lumio.xcodeproj -scheme LumioOwner -destination 'generic/platform=iOS Simulator' build
 xcodebuild -project Lumio.xcodeproj -scheme LumioCashier -destination 'generic/platform=iOS Simulator' build
+(cd LumioKit && xcodebuild test -scheme LumioKit -destination 'platform=iOS Simulator,name=iPhone 17')
 ```
 
 `xcrun swift-format format --in-place --recursive --parallel .` fixes the format. The rules are in `.swift-format`.
 
 CI (`.github/workflows/ci.yml`) runs the same commands on every pull request, and the release build of both apps without signing.
-
-There are no unit tests yet. The change that adds the first ones adds `xcodebuild test` here and to the job `check`.
 
 ## Releases
 
