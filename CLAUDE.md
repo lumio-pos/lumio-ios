@@ -66,7 +66,7 @@ The build number leads from a build to its pull request, as the version code doe
 - An epic branch is never rebased. It takes the number and the line in the branch that merges `develop` into it.
 - `MARKETING_VERSION` changes only in the version commit of a release. After a release, new lines go under `## Unreleased`, and the next version commit gives that section its version. It does not raise `CURRENT_PROJECT_VERSION`.
 
-The job `pr-rules` (`.github/workflows/pr.yml`) checks the number, the line, the title, the issue id and the commit messages. It lets back-merges pass and does not run for release pull requests.
+The job `pr-rules` (`.github/workflows/pr.yml`) checks the number, the line, the title, the issue id and the commit messages, and that no older line is lost. A pull request into an epic branch has no number and no line to check. In a back-merge it checks only the older lines. It does not run for release pull requests.
 
 ## Claude Code
 
