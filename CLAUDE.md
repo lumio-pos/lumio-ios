@@ -45,15 +45,29 @@ Indonesian. The writing rules are on the Get Started page of the [Lumio Design S
 Run from the repository root with Xcode 27.3 or later.
 
 ```
+xcrun swift-format lint --strict --recursive --parallel .
 xcodebuild -project Lumio.xcodeproj -scheme LumioOwner -destination 'generic/platform=iOS Simulator' build
 xcodebuild -project Lumio.xcodeproj -scheme LumioCashier -destination 'generic/platform=iOS Simulator' build
 ```
 
-There are no unit tests yet.
+`xcrun swift-format format --in-place --recursive --parallel .` fixes the format. The rules are in `.swift-format`.
+
+CI (`.github/workflows/ci.yml`) runs the same commands on every pull request, and the release build of both apps without signing.
+
+There are no unit tests yet. The change that adds the first ones adds `xcodebuild test` here and to the job `check`.
 
 ## Releases
 
-The version is `MARKETING_VERSION` and the build number is `CURRENT_PROJECT_VERSION`, both in `Lumio.xcodeproj/project.xcproj`, once per app. Signing, the tag format and the files of a GitHub Release are not set up yet.
+Both are in `Lumio.xcodeproj/project.xcproj`: the version is `MARKETING_VERSION`, once per app, and the build number is `CURRENT_PROJECT_VERSION`, once for both apps. Signing, the tag format and the files of a GitHub Release are not set up yet.
+
+The build number leads from a build to its pull request, as the version code does in `lumio-android`:
+
+- Every pull request into `develop` raises `CURRENT_PROJECT_VERSION` by one and adds a line on top of the newest section of [CHANGELOG.md](CHANGELOG.md): the new build number and the exact title of the pull request.
+- When another pull request is merged first, rebase, take the next number and move the line back to the top.
+- An epic branch is never rebased. It takes the number and the line in the branch that merges `develop` into it.
+- `MARKETING_VERSION` changes only in the version commit of a release. After a release, new lines go under `## Unreleased`, and the next version commit gives that section its version. It does not raise `CURRENT_PROJECT_VERSION`.
+
+The job `pr-rules` (`.github/workflows/pr.yml`) checks the number, the line, the title, the issue id and the commit messages. It lets back-merges pass and does not run for release pull requests.
 
 ## Claude Code
 
