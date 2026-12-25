@@ -2,6 +2,7 @@
 
 ## v0.1.0
 
+- 6 ci: start the checks again when they get no runner LUM-335
 - 5 docs: protect the commits of others in a force push LUM-333
 - 4 chore: close the gaps in /open-pr, /release and pr-rules LUM-325
 - 3 feat: add LumioKit with the design tokens LUM-319

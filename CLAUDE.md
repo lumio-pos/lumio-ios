@@ -53,7 +53,7 @@ xcodebuild -project Lumio.xcodeproj -scheme LumioCashier -destination 'generic/p
 
 `xcrun swift-format format --in-place --recursive --parallel .` fixes the format. The rules are in `.swift-format`.
 
-CI (`.github/workflows/ci.yml`) runs the same commands on every pull request, and the release build of both apps without signing.
+CI (`.github/workflows/ci.yml`) runs the same commands on every pull request, and the release build of both apps without signing. When GitHub has no macOS runner for a job, `.github/workflows/rerun.yml` starts the job again, up to 5 attempts. It never starts a failed step again.
 
 ## Releases
 
