@@ -13,6 +13,12 @@ public enum APIFailure: Error, Equatable {
     /// says what happened.
     case unreadable(status: Int)
 
+    /// Nobody is signed in, or the session has ended.
+    case signedOut
+
+    /// The device was not unlocked since its start, so it did not hand out its tokens. The user is not signed out.
+    case tokensUnavailable
+
     /// The task of the caller was cancelled. The API may have carried out the request.
     case cancelled
 }
@@ -21,4 +27,18 @@ public enum APIFailure: Error, Equatable {
 public struct APIError: Decodable, Equatable, Sendable {
     public let code: String
     public let field: String
+}
+
+extension APIFailure {
+    enum Code: String {
+        /// The access token has expired, or its session has ended.
+        case notSignedIn = "E-110006"
+        /// The refresh token has expired, was used too often, or its session has ended.
+        case refreshRefused = "E-110012"
+    }
+
+    func isRejected(with code: Code) -> Bool {
+        guard case .rejected(let errors, _) = self else { return false }
+        return errors.contains { $0.code == code.rawValue }
+    }
 }
