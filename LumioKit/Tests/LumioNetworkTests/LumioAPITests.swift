@@ -6,12 +6,15 @@ import Testing
 @Suite(.timeLimit(.minutes(1)))
 struct LumioAPITests {
     @Test
-    func signInSendsTheCredentialsAndReturnsTheTokens() async throws {
+    func signInSendsTheCredentialsAndStoresTheTokens() async throws {
         let server = try await FakeServer(.answer(status: 200, tokens))
 
-        let result = try await LumioAPI(baseURL: server.url)
+        let storage = FakeStorage()
+
+        try await LumioAPI(baseURL: server.url, storage: storage)
             .createAppSession(email: "siti@warungsiti.example", password: "kopi-tubruk-pagi")
 
+        let result = try #require(await storage.tokens)
         #expect(result.accessToken == "access")
         #expect(result.accessExpiresAt == Date(timeIntervalSince1970: 1_797_671_700))
         #expect(result.refreshToken == "refresh")
@@ -78,7 +81,8 @@ struct LumioAPITests {
     func aClosedPortIsNoConnection() async throws {
         let url = try await FakeServer().url
         await #expect(throws: APIFailure.noConnection) {
-            try await LumioAPI(baseURL: url).createAppSession(email: "", password: "")
+            try await LumioAPI(baseURL: url, storage: FakeStorage()).createAppSession(
+                email: "", password: "")
         }
     }
 
@@ -97,9 +101,9 @@ struct LumioAPITests {
     func aRequestIsNotSentAgainWhenTheConnectionDrops() async throws {
         let server = try await FakeServer(
             .answer(status: 200, tokens), .breakOff(""), .answer(status: 200, tokens))
-        let api = LumioAPI(baseURL: server.url)
+        let api = LumioAPI(baseURL: server.url, storage: FakeStorage())
 
-        _ = try await api.createAppSession(email: "", password: "")
+        try await api.createAppSession(email: "", password: "")
         await #expect(throws: APIFailure.noAnswer) {
             try await api.createAppSession(email: "", password: "")
         }
@@ -112,7 +116,8 @@ struct LumioAPITests {
         let server = try await FakeServer(.silence)
         var events = server.events.makeAsyncIterator()
         let call = Task {
-            try await LumioAPI(baseURL: server.url).createAppSession(email: "", password: "")
+            try await LumioAPI(baseURL: server.url, storage: FakeStorage())
+                .createAppSession(email: "", password: "")
         }
         #expect(await events.next() == .request)
 
@@ -123,10 +128,8 @@ struct LumioAPITests {
     }
 
     @Test
-    func noDescriptionShowsAToken() async throws {
-        let server = try await FakeServer(.answer(status: 200, tokens))
-        let result = try await LumioAPI(baseURL: server.url).createAppSession(
-            email: "", password: "")
+    func noDescriptionShowsAToken() {
+        let result = AppTokens(1)
         var dumped = ""
         dump(result, to: &dumped)
 
@@ -142,7 +145,7 @@ struct LumioAPITests {
     ) async throws -> APIFailure? {
         let server = try await FakeServer(reply)
         return await #expect(throws: APIFailure.self) {
-            try await LumioAPI(baseURL: server.url, timeout: timeout)
+            try await LumioAPI(baseURL: server.url, storage: FakeStorage(), timeout: timeout)
                 .createAppSession(email: "", password: "")
         }
     }

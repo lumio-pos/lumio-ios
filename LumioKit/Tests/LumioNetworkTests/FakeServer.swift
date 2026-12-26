@@ -1,13 +1,15 @@
 import Foundation
 import Network
 
-/// An HTTP server on the loopback address. It gives the replies in their order, one for each request.
+/// An HTTP server on the loopback address.
 actor FakeServer {
     enum Reply {
         case answer(status: Int, String)
         /// Sends the text as it is and closes the connection.
         case breakOff(String)
         case silence
+        /// Answers, and refuses every connection after it.
+        case lastAnswer(status: Int, String)
     }
 
     enum Event {
@@ -22,10 +24,21 @@ actor FakeServer {
 
     private let listener: NWListener
     private let report: AsyncStream<Event>.Continuation
-    private var replies: ArraySlice<Reply>
+    private let reply: @Sendable (String) async -> Reply
 
+    /// Gives the replies in their order, one for each request.
     init(_ replies: Reply...) async throws {
-        self.replies = replies[...]
+        let (queue, next) = AsyncStream.makeStream(of: Reply.self)
+        for reply in replies { next.yield(reply) }
+        next.finish()
+        try await self.init { _ in
+            for await reply in queue { return reply }
+            return .silence
+        }
+    }
+
+    init(reply: @escaping @Sendable (String) async -> Reply) async throws {
+        self.reply = reply
         (events, report) = AsyncStream.makeStream()
         let parameters = NWParameters.tcp
         parameters.requiredLocalEndpoint = .hostPort(host: .ipv4(.loopback), port: .any)
@@ -49,21 +62,27 @@ actor FakeServer {
         while let request = await connection.readRequest() {
             requests.append(request)
             report.yield(.request)
-            switch replies.popFirst() {
+            switch await reply(request) {
             case .answer(let status, let body):
-                await connection.write(
-                    "HTTP/1.1 \(status) Status\r\nContent-Length: \(body.utf8.count)\r\n\r\n\(body)"
-                )
+                await connection.write(answer(status, body))
+            case .lastAnswer(let status, let body):
+                listener.cancel()
+                await connection.write(answer(status, body, "Connection: close\r\n"))
+                connection.cancel()
             case .breakOff(let text):
                 await connection.write(text)
                 connection.cancel()
-            case .silence, nil:
+            case .silence:
                 break
             }
         }
         report.yield(.disconnect)
         connection.cancel()
     }
+}
+
+private func answer(_ status: Int, _ body: String, _ header: String = "") -> String {
+    "HTTP/1.1 \(status) Status\r\n\(header)Content-Length: \(body.utf8.count)\r\n\r\n\(body)"
 }
 
 extension NWConnection {
