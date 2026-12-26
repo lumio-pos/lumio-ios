@@ -48,6 +48,7 @@ Run from the repository root with Xcode 27.3 or later.
 xcrun swift-format lint --strict --recursive --parallel .
 xcodebuild -project Lumio.xcodeproj -scheme LumioOwner -destination 'generic/platform=iOS Simulator' build
 xcodebuild -project Lumio.xcodeproj -scheme LumioCashier -destination 'generic/platform=iOS Simulator' build
+xcodebuild test -project Lumio.xcodeproj -scheme LumioOwner -destination 'platform=iOS Simulator,name=iPhone 17'
 (cd LumioKit && xcodebuild test -scheme LumioKit-Package -destination 'platform=iOS Simulator,name=iPhone 17')
 ```
 

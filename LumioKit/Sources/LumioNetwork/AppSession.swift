@@ -16,7 +16,7 @@ private struct AppSessionCreate: Encodable {
 }
 
 /// The tokens of a signed-in user of the owner app.
-public struct AppTokens: Decodable, Equatable, Sendable {
+public struct AppTokens: Codable, Equatable, Sendable {
     public let accessToken: String
     public let accessExpiresAt: Date
     public let refreshToken: String
