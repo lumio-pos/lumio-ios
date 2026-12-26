@@ -1,5 +1,6 @@
 import CoreText
 import SwiftUI
+import UIKit
 
 /// Plus Jakarta Sans, bundled with this module. The raw value is the name inside the font file and the name of the file.
 enum LumioFont: String, CaseIterable {
@@ -36,5 +37,16 @@ enum LumioFont: String, CaseIterable {
     func font(size: CGFloat, relativeTo textStyle: Font.TextStyle) -> Font {
         Self.registration
         return .custom(rawValue, size: size, relativeTo: textStyle).monospacedDigit()
+    }
+
+    /// The same font for a UIKit view. It does not grow with the text size of the device.
+    func uiFont(size: CGFloat) -> UIFont {
+        Self.registration
+        let tabularFigures: [UIFontDescriptor.FeatureKey: Int] = [
+            .type: kNumberSpacingType, .selector: kMonospacedNumbersSelector,
+        ]
+        let descriptor = UIFontDescriptor(name: rawValue, size: size)
+            .addingAttributes([.featureSettings: [tabularFigures]])
+        return UIFont(descriptor: descriptor, size: size)
     }
 }

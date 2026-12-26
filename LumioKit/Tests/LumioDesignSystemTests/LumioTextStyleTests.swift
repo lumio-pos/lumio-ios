@@ -36,7 +36,7 @@ struct LumioTextStyleTests {
         let view = Text(Self.sentence).lumioTextStyle(style).fixedSize()
             .environment(\.legibilityWeight, .bold)
         let expected = try width(of: Self.sentence, in: font, size: style.size)
-        #expect(abs(size(of: view).width - expected) < 0.5)
+        #expect(abs(fittingSize(of: view).width - expected) < 0.5)
     }
 
     @Test(arguments: styles)
@@ -66,12 +66,7 @@ struct LumioTextStyleTests {
     private func size(
         of text: String, in style: LumioTextStyle, at textSize: DynamicTypeSize = .large
     ) -> CGSize {
-        size(of: Text(text).lumioTextStyle(style).fixedSize().dynamicTypeSize(textSize))
-    }
-
-    private func size(of view: some View) -> CGSize {
-        UIHostingController(rootView: view)
-            .sizeThatFits(in: CGSize(width: 2000, height: 2000))
+        fittingSize(of: Text(text).lumioTextStyle(style).fixedSize().dynamicTypeSize(textSize))
     }
 
     private func width(of text: String, in font: LumioFont, size: CGFloat) throws -> CGFloat {

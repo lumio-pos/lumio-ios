@@ -2,6 +2,7 @@
 
 ## v0.1.0
 
+- 9 feat: add the foundation of the iOS apps LUM-350
 - 8 chore: let /open-pr add library changes to LUM-A-52 LUM-398
 - 7 chore: add a library section to the pull request template LUM-383
 - 6 ci: start the checks again when they get no runner LUM-335

@@ -2,7 +2,7 @@
 
 How the code of both apps is split into targets, modules and folders. It follows `docs/architecture.md` of `lumio-android`, so that a feature is in the same place in both repositories.
 
-A folder or module is created with its first code. What exists today is `App/` and `Resources/` in each app, and the module `LumioDesignSystem`.
+A folder or module is created with its first code. What exists today is `App/` and `Resources/` in each app, `Features/SignIn/Data/` in the owner app, and the modules `LumioDesignSystem` and `LumioNetwork`.
 
 ## Targets and modules
 
@@ -12,6 +12,7 @@ Both apps are targets of `Lumio.xcodeproj`. The code they share goes into `Lumio
 |---|---|---|
 | `LumioOwner` | app | The owner app |
 | `LumioCashier` | app | The cashier app, with its database, sync and printing |
+| `LumioOwnerTests` | tests | The tests of the owner app. They run inside the app, because the Keychain refuses a test without one |
 | `LumioDesignSystem` | module of `LumioKit` | Design tokens, fonts, icons and shared components |
 | `LumioModel` | module of `LumioKit` | Pure Swift: money, business date, tender type |
 | `LumioNetwork` | module of `LumioKit` | The API client, the models from `openapi.json`, and the session with its token refresh |
