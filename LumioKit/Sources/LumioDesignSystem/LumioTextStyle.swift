@@ -7,6 +7,11 @@ public struct LumioTextStyle: Sendable {
     let lineHeight: CGFloat
     /// The iOS text style whose growth with the text size of the device this one follows.
     let relativeTo: Font.TextStyle
+
+    /// iOS makes only its own font bolder, so the style follows the setting Bold Text itself.
+    func font(for weight: LegibilityWeight?) -> LumioFont {
+        weight == .bold ? font.bolder : font
+    }
 }
 
 extension View {
@@ -31,9 +36,11 @@ private struct LumioTextStyleModifier: ViewModifier {
     }
 
     func body(content: Content) -> some View {
-        let font = legibilityWeight == .bold ? style.font.bolder : style.font
         content
-            .font(font.font(size: style.size, relativeTo: style.relativeTo))
+            .font(
+                style.font(for: legibilityWeight)
+                    .font(size: style.size, relativeTo: style.relativeTo)
+            )
             .lineSpacing(max(0, extraHeight))
             .padding(.vertical, extraHeight / 2)
     }
