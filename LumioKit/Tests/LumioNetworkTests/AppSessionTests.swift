@@ -156,11 +156,32 @@ struct AppSessionTests {
         await sessions.release()
 
         await #expect(throws: APIFailure.cancelled) { try await call.value }
-        #expect(await storage.tokens?.refreshToken == "refresh-2")
         #expect(try await read(api) == "tenant")
+        #expect(await storage.tokens?.refreshToken == "refresh-2")
         #expect(
             await sessions.requests
                 == ["tenant access-1", "refresh-token refresh-1", "tenant access-2"])
+    }
+
+    /// The first call starts the refresh, and the second only waits for it.
+    @Test(arguments: [0, 1])
+    func aCancelledCallerStopsAtOnceAndTheOtherGetsTheNewTokens(cancelled: Int) async throws {
+        let (api, sessions) = try await start(
+            FakeSessions(storage: storage, holdsRefreshes: true))
+        let first = Task { try await read(api) }
+        await sessions.arrival(of: "refresh-token")
+        let calls = [first, Task { try await read(api) }]
+        // Nothing shows from outside that a call waits.
+        try await Task.sleep(for: .seconds(0.5))
+
+        calls[cancelled].cancel()
+
+        // The refresh is still held, so a call that waits for it does not end here.
+        await #expect(throws: APIFailure.cancelled) { try await calls[cancelled].value }
+        await sessions.release()
+        #expect(try await calls[1 - cancelled].value == "tenant")
+        #expect(await refreshes(of: sessions) == ["refresh-token refresh-1"])
+        #expect(await storage.tokens?.refreshToken == "refresh-2")
     }
 
     @Test

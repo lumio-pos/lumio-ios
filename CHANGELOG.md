@@ -2,6 +2,7 @@
 
 ## v0.1.0
 
+- 10 fix: stop a cancelled call at once during a token refresh LUM-403
 - 9 feat: add the foundation of the iOS apps LUM-350
 - 8 chore: let /open-pr add library changes to LUM-A-52 LUM-398
 - 7 chore: add a library section to the pull request template LUM-383
