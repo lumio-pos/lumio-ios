@@ -123,8 +123,12 @@ actor AppSession {
     }
 
     private func result(of refresh: Refresh, for signIn: UUID) async throws(APIFailure) -> Access {
-        let result = await refresh.value
-        if Task.isCancelled { throw .cancelled }
+        // `refresh.value` alone keeps a cancelled caller waiting until the refresh ends.
+        let (results, answer) = AsyncStream.makeStream(of: Result<AppTokens, APIFailure>.self)
+        Task { answer.yield(await refresh.value) }
+        guard let result = await results.first(where: { _ in true }), !Task.isCancelled else {
+            throw .cancelled
+        }
         let tokens = try result.get()
         guard current?.id == signIn else { throw .signedOut }
         return Access(signIn: signIn, tokens: tokens)
