@@ -2,7 +2,7 @@
 
 How the code of both apps is split into targets, modules and folders. It follows `docs/architecture.md` of `lumio-android`, so that a feature is in the same place in both repositories.
 
-A folder or module is created with its first code. What exists today is `App/` and `Resources/` in each app, and the module `LumioDesignSystem`.
+A folder or module is created with its first code. What exists today is `App/` and `Resources/` in each app, and the modules `LumioDesignSystem` and `LumioNetwork`.
 
 ## Targets and modules
 
